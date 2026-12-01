@@ -1,4 +1,4 @@
-/* ui-kit 0.4.3 */
+/* ui-kit 0.6.2 */
 /* ui-kit components — tokens.css 다음에 읽는다.
    - 모든 클래스는 ui- 로 시작한다(부분·꾸밈 포함): <button class="ui-btn ui-primary ui-l">
    - 글자 크기·치수·모서리·시간은 모두 --ui- 토큰을 쓴다. 쓰는 쪽은 :root 에서 토큰을 바꾼다(tokens.css 참고).
@@ -76,21 +76,24 @@ html:has(> body.ui-app) { background: var(--ui-bg); }
 /* 쓰는 쪽 카드·사진에 같은 누름 */
 .ui-press { transition: transform var(--ui-press-dur) var(--ui-press-ease); }
 .ui-press:active { transform: scale(var(--ui-press)); }
-.ui-btn { --ui-btn-h: var(--ui-btn-h-m); --ui-btn-px: var(--ui-space-16); --ui-btn-fs: var(--ui-fs-body); --ui-btn-r: var(--ui-r-btn-m); display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-space-6); height: var(--ui-btn-h); padding: 0 var(--ui-btn-px); font-size: var(--ui-btn-fs); font-weight: 600; border-radius: var(--ui-btn-r); border: 0; white-space: nowrap; background: var(--ui-fill); color: var(--ui-t3); transition: background-color var(--ui-dur-fade) var(--ui-ease-fade), transform var(--ui-press-dur) var(--ui-press-ease), opacity var(--ui-dur-fade) var(--ui-ease-fade); user-select: none; position: relative; }
+.ui-btn { --ui-btn-h: var(--ui-btn-h-m); --ui-btn-px: var(--ui-space-16); --ui-btn-fs: var(--ui-fs-body); --ui-btn-r: var(--ui-r-btn-m); display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-space-6); height: var(--ui-btn-h); padding: 0 var(--ui-btn-px); font-size: var(--ui-btn-fs); font-weight: 600; border-radius: var(--ui-btn-r); border: 0; white-space: nowrap; background: var(--ui-fill); color: var(--ui-t3); transition: background-color var(--ui-dur-fade) var(--ui-ease-fade), transform var(--ui-press-dur) var(--ui-press-ease), opacity var(--ui-dur-fade) var(--ui-ease-fade); user-select: none; position: relative; min-width: var(--ui-reach-size); }
+/* 보이는 높이가 44 보다 낮은 버튼(ui-s 32 · ui-m 40)은 모양은 그대로 두고 누르는 자리만 위아래로 44 까지 넓힌다 */
+.ui-btn::before { content: ""; position: absolute; inset: min(0px, calc((var(--ui-btn-h) - var(--ui-reach-size)) / 2)) 0; }
 .ui-btn:active:not(:disabled) { transform: scale(var(--ui-press)); }
 .ui-btn.ui-s { --ui-btn-h: var(--ui-btn-h-s); --ui-btn-px: var(--ui-space-12); --ui-btn-fs: var(--ui-fs-sub); --ui-btn-r: var(--ui-r-btn-s); }
 .ui-btn.ui-m { --ui-btn-h: var(--ui-btn-h-m); --ui-btn-px: var(--ui-space-16); --ui-btn-fs: var(--ui-fs-body); --ui-btn-r: var(--ui-r-btn-m); }
 .ui-btn.ui-l { --ui-btn-h: var(--ui-btn-h-l); --ui-btn-px: var(--ui-space-20); --ui-btn-fs: var(--ui-fs-menu); --ui-btn-r: var(--ui-r-btn-l); }
 .ui-btn.ui-xl { --ui-btn-h: var(--ui-btn-h-xl); --ui-btn-px: var(--ui-space-24); --ui-btn-fs: var(--ui-fs-body-l); --ui-btn-r: var(--ui-r-btn-xl); }
 .ui-btn.ui-block { display: flex; width: 100%; }
-.ui-btn.ui-primary { background: var(--ui-accent); color: var(--ui-on-accent); }
-.ui-btn.ui-primary:active:not(:disabled) { background: var(--ui-accent-press); }
+/* 색 바탕 버튼·배지는 --ui-*-solid: 그 위 글자가 4.5(WCAG AA). 포인트 색 자체는 글자 없는 곳(스위치·체크·막대)에 */
+.ui-btn.ui-primary { background: var(--ui-accent-solid); color: var(--ui-on-accent); }
+.ui-btn.ui-primary:active:not(:disabled) { background: var(--ui-accent-solid-press); }
 .ui-btn.ui-weak { background: var(--ui-accent-weak); color: var(--ui-accent-weak-t); }
 .ui-btn.ui-weak:active:not(:disabled) { background: var(--ui-accent-weak-press); }
 .ui-btn.ui-neutral { background: var(--ui-fill); color: var(--ui-t3); }
 .ui-btn.ui-neutral:active:not(:disabled) { background: var(--ui-fill-press); }
-.ui-btn.ui-danger { background: var(--ui-danger); color: var(--ui-on-danger); }
-.ui-btn.ui-danger:active:not(:disabled) { background: var(--ui-danger-press); }
+.ui-btn.ui-danger { background: var(--ui-danger-solid); color: var(--ui-on-danger); }
+.ui-btn.ui-danger:active:not(:disabled) { background: var(--ui-danger-solid-press); }
 .ui-btn.ui-danger-weak { background: var(--ui-danger-weak); color: var(--ui-danger-t); }
 .ui-btn.ui-ghost { background: var(--ui-ghost); color: var(--ui-t2); --ui-btn-r: var(--ui-r-btn-l); }
 .ui-btn.ui-ghost:active:not(:disabled) { background: var(--ui-ghost-press); }
@@ -102,7 +105,7 @@ html:has(> body.ui-app) { background: var(--ui-bg); }
 .ui-btn.ui-loading.ui-weak { --ui-spin: var(--ui-accent-weak-t); }
 .ui-btn.ui-loading.ui-danger { --ui-spin: var(--ui-on-danger); }
 @keyframes ui-spin { to { transform: rotate(360deg); } }
-.ui-btn-row { display: flex; gap: var(--ui-space-8); flex-wrap: wrap; align-items: center; }
+.ui-btn-row { display: flex; gap: var(--ui-space-12) var(--ui-space-8); flex-wrap: wrap; align-items: center; }
 .ui-ctas { display: grid; grid-template-columns: 1fr 2fr; gap: var(--ui-space-8); }
 .ui-ctas.ui-even { grid-template-columns: 1fr 1fr; }
 .ui-ctas.ui-one { grid-template-columns: 1fr; }
@@ -179,10 +182,12 @@ label.ui-row.ui-static { cursor: pointer; }
 .ui-badge.ui-danger { background: var(--ui-danger-weak); color: var(--ui-danger-t); }
 .ui-badge.ui-warning { background: var(--ui-warning-weak); color: var(--ui-warning-t); }
 .ui-badge.ui-success { background: var(--ui-success-weak); color: var(--ui-success-t); }
-.ui-badge.ui-solid { background: var(--ui-accent); color: var(--ui-on-accent); }
-.ui-chips { display: flex; gap: var(--ui-space-8); overflow-x: auto; scrollbar-width: none; padding-block: var(--ui-space-2); }
+.ui-badge.ui-solid { background: var(--ui-accent-solid); color: var(--ui-on-accent); }
+.ui-chips { display: flex; gap: var(--ui-space-8); overflow-x: auto; scrollbar-width: none; padding-block: var(--ui-space-4); }
 .ui-chips::-webkit-scrollbar { display: none; }
-.ui-chip { flex: none; height: var(--ui-chip-h); padding: 0 var(--ui-space-14); border-radius: var(--ui-r-chip); border: 0; background: var(--ui-surface); color: var(--ui-t3); font-size: var(--ui-fs-body); font-weight: 500; display: inline-flex; align-items: center; gap: var(--ui-space-6); transition: background-color var(--ui-dur-fade) var(--ui-ease-fade), color var(--ui-dur-fade) var(--ui-ease-fade), transform var(--ui-press-dur) var(--ui-press-ease); }
+.ui-chip { flex: none; height: var(--ui-chip-h); padding: 0 var(--ui-space-14); border-radius: var(--ui-r-chip); border: 0; background: var(--ui-surface); color: var(--ui-t3); font-size: var(--ui-fs-body); font-weight: 500; display: inline-flex; align-items: center; gap: var(--ui-space-6); transition: background-color var(--ui-dur-fade) var(--ui-ease-fade), color var(--ui-dur-fade) var(--ui-ease-fade), transform var(--ui-press-dur) var(--ui-press-ease); position: relative; }
+/* 보이는 높이 38 — 누르는 자리만 위아래로 44 (묶음 .ui-chips 의 위아래 여백 4 안에 들어감) */
+.ui-chip::before { content: ""; position: absolute; inset: calc((var(--ui-chip-h) - var(--ui-reach-size)) / 2) 0; }
 .ui-chip:active { transform: scale(var(--ui-press)); }
 .ui-chips.ui-on-card .ui-chip { background: var(--ui-fill); }
 .ui-chip[aria-pressed="true"], .ui-chips.ui-on-card .ui-chip[aria-pressed="true"] { background: var(--ui-t2); color: var(--ui-surface); font-weight: 600; }
@@ -193,8 +198,10 @@ label.ui-row.ui-static { cursor: pointer; }
 .ui-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ui-t1); border-radius: var(--ui-r-2); }
 .ui-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--ui-fill); border-radius: var(--ui-r-10); padding: var(--ui-space-4); position: relative; isolation: isolate; align-self: flex-start; }
 .ui-seg.ui-block { display: grid; width: 100%; align-self: stretch; }
-.ui-seg > button { border: 0; background: none; height: var(--ui-seg-h); padding: 0 var(--ui-space-14); font-size: var(--ui-fs-sub); font-weight: 500; color: var(--ui-t4); border-radius: var(--ui-r-8); transition: color var(--ui-dur-move) var(--ui-ease-fade); }
+.ui-seg > button { border: 0; background: none; height: var(--ui-seg-h); min-width: var(--ui-reach-size); position: relative; padding: 0 var(--ui-space-14); font-size: var(--ui-fs-sub); font-weight: 500; color: var(--ui-t4); border-radius: var(--ui-r-8); transition: color var(--ui-dur-move) var(--ui-ease-fade); }
 .ui-seg > button[aria-pressed="true"] { color: var(--ui-t1); font-weight: 600; }
+/* 보이는 높이는 32 — 모양은 그대로 두고 누르는 자리만 위아래로 44 까지 넓힌다(옆 칸과 겹치지 않게 가로는 그대로) */
+.ui-seg > button::before { content: ""; position: absolute; inset: calc((var(--ui-seg-h) - var(--ui-reach-size)) / 2) 0; }
 /* 막대가 아직 없으면(ui.js 없이, 숨은 채 그림) 고른 칸이 직접 바탕을 갖는다. ui.js 가 막대를 놓으면 data-ui-thumb 를 붙인다 */
 .ui-seg:not([data-ui-thumb]) > button[aria-pressed="true"] { background: var(--ui-surface); box-shadow: var(--ui-shadow-sm); }
 .ui-seg > .ui-thumb { position: absolute; top: var(--ui-space-4); bottom: var(--ui-space-4); left: var(--ui-space-4); width: 0; border-radius: var(--ui-r-8); background: var(--ui-surface); box-shadow: var(--ui-shadow-sm); z-index: -1; transition: transform var(--ui-dur-snappy) var(--ui-ease-snappy), width var(--ui-dur-snappy) var(--ui-ease-snappy); }
@@ -204,15 +211,16 @@ label.ui-row.ui-static { cursor: pointer; }
 .ui-field > label { font-size: var(--ui-fs-sub); color: var(--ui-t4); font-weight: 500; }
 .ui-field .ui-help { font-size: var(--ui-fs-caption); color: var(--ui-t4); }
 .ui-field.ui-error .ui-help { color: var(--ui-danger-t); }
-.ui-input { height: var(--ui-input-h); border-radius: var(--ui-r-input); border: 0; background: var(--ui-fill); padding: 0 var(--ui-space-16); font-size: var(--ui-fs-body-l); color: var(--ui-t1); width: 100%; outline: none; box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow var(--ui-dur-fade) var(--ui-ease-fade), background-color var(--ui-dur-fade) var(--ui-ease-fade); }
+/* 채운 칸의 경계: 아래 선 하나(--ui-input-line = 꺼짐 색, 카드·바탕·채움 위 3:1, WCAG 1.4.11). 포커스·오류는 2px 테두리가 대신한다 */
+.ui-input { height: var(--ui-input-h); border-radius: var(--ui-r-input); border: 0; background: var(--ui-fill); padding: 0 var(--ui-space-16); font-size: var(--ui-fs-body-l); color: var(--ui-t1); width: 100%; outline: none; box-shadow: inset 0 -1.5px 0 var(--ui-input-line); transition: box-shadow var(--ui-dur-fade) var(--ui-ease-fade), background-color var(--ui-dur-fade) var(--ui-ease-fade); }
 textarea.ui-input { height: auto; min-height: calc(var(--ui-input-h) * 2); padding: var(--ui-space-14) var(--ui-space-16); resize: vertical; line-height: 1.5; }
 .ui-input::placeholder { color: var(--ui-t4); }
 .ui-input:focus { box-shadow: inset 0 0 0 2px var(--ui-focus); background: var(--ui-surface); }
 .ui-field.ui-error .ui-input { box-shadow: inset 0 0 0 2px var(--ui-danger); }
-.ui-line-input { border: 0; border-bottom: 2px solid var(--ui-line-strong); background: none; height: var(--ui-tap); font-size: var(--ui-fs-h2); font-weight: 600; padding: 0; width: 100%; outline: none; color: var(--ui-t1); border-radius: 0; transition: border-color var(--ui-dur-fade) var(--ui-ease-fade); }
+.ui-line-input { border: 0; border-bottom: 2px solid var(--ui-input-line); background: none; height: var(--ui-tap); font-size: var(--ui-fs-h2); font-weight: 600; padding: 0; width: 100%; outline: none; color: var(--ui-t1); border-radius: 0; transition: border-color var(--ui-dur-fade) var(--ui-ease-fade); }
 .ui-line-input:focus { border-bottom-color: var(--ui-focus); }
 .ui-line-input::placeholder { color: var(--ui-t4); }
-.ui-search { display: flex; align-items: center; gap: var(--ui-space-8); height: var(--ui-tap); border-radius: var(--ui-r-input); background: var(--ui-surface); padding: 0 var(--ui-space-14); color: var(--ui-t5); transition: box-shadow var(--ui-dur-fade) var(--ui-ease-fade); }
+.ui-search { display: flex; align-items: center; gap: var(--ui-space-8); height: var(--ui-tap); border-radius: var(--ui-r-input); background: var(--ui-surface); padding: 0 var(--ui-space-14); color: var(--ui-t5); box-shadow: inset 0 -1.5px 0 var(--ui-input-line); transition: box-shadow var(--ui-dur-fade) var(--ui-ease-fade); }
 .ui-search.ui-on-card { background: var(--ui-fill); }
 .ui-search input { border: 0; background: none; outline: none; flex: 1; min-width: 0; font-size: var(--ui-fs-body-l); color: var(--ui-t1); }
 .ui-search input::placeholder { color: var(--ui-t4); }
@@ -257,7 +265,7 @@ textarea.ui-input { height: auto; min-height: calc(var(--ui-input-h) * 2); paddi
 .ui-details + .ui-details { border-top: 1px solid var(--ui-line); }
 :is(.ui-row, .ui-details > summary):focus-visible { outline-offset: -2px; }
 /* <select class="ui-select"> — 입력칸과 같은 꼴, 화살표는 글자 색 그라디언트 두 개로 그린다(토큰을 따름) */
-.ui-select { appearance: none; -webkit-appearance: none; height: var(--ui-input-h); width: 100%; border: 0; border-radius: var(--ui-r-input); padding: 0 calc(var(--ui-space-40) + var(--ui-space-4)) 0 var(--ui-space-16); font-size: var(--ui-fs-body-l); color: var(--ui-t1); cursor: pointer; outline: none; box-shadow: inset 0 0 0 1.5px transparent;
+.ui-select { appearance: none; -webkit-appearance: none; height: var(--ui-input-h); width: 100%; border: 0; border-radius: var(--ui-r-input); padding: 0 calc(var(--ui-space-40) + var(--ui-space-4)) 0 var(--ui-space-16); font-size: var(--ui-fs-body-l); color: var(--ui-t1); cursor: pointer; outline: none; box-shadow: inset 0 -1.5px 0 var(--ui-input-line);
   background-color: var(--ui-fill); background-image: linear-gradient(45deg, transparent 50%, var(--ui-t4) 50%), linear-gradient(135deg, var(--ui-t4) 50%, transparent 50%);
   background-position: calc(100% - 22px) 55%, calc(100% - 16px) 55%; background-size: 6px 6px; background-repeat: no-repeat;
   transition: box-shadow var(--ui-dur-fade) var(--ui-ease-fade), background-color var(--ui-dur-fade) var(--ui-ease-fade); }
@@ -318,7 +326,7 @@ pre.ui-code > code { font: inherit; background: none; padding: 0; color: inherit
 /* ---------- 하단바 ---------- */
 .ui-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--ui-z-tabbar); background: var(--ui-bar); border-radius: var(--ui-r-20) var(--ui-r-20) 0 0; box-shadow: 0 0 0 1px var(--ui-line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .ui-tabbar > .ui-in { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 560px; margin: 0 auto; padding: 0 var(--ui-space-8); }
-.ui-tabbar :is(a, button) { display: flex; flex-direction: column; align-items: center; gap: var(--ui-space-4); height: var(--ui-tab-h); justify-content: center; font-size: var(--ui-fs-tiny); font-weight: 500; color: var(--ui-t4); border: 0; background: none; border-radius: var(--ui-r-16); transition: transform var(--ui-press-dur) var(--ui-press-ease), color var(--ui-dur-fade) var(--ui-ease-fade); }
+.ui-tabbar :is(a, button) { display: flex; flex-direction: column; align-items: center; gap: var(--ui-space-4); height: var(--ui-tab-h); justify-content: center; font-size: var(--ui-fs-mini); font-weight: 500; color: var(--ui-t4); border: 0; background: none; border-radius: var(--ui-r-16); transition: transform var(--ui-press-dur) var(--ui-press-ease), color var(--ui-dur-fade) var(--ui-ease-fade); }
 .ui-tabbar :is(a, button):active { transform: scale(var(--ui-press-sm)); }
 .ui-tabbar svg { width: calc(26px * var(--ui-scale)); height: calc(26px * var(--ui-scale)); }
 .ui-tabbar .ui-fill, .ui-floatbar .ui-items .ui-fill { display: none; }
@@ -328,7 +336,7 @@ pre.ui-code > code { font: inherit; background: none; padding: 0; color: inherit
 .ui-floatbar { position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: var(--ui-z-tabbar); display: flex; align-items: center; gap: var(--ui-space-4); height: var(--ui-floatbar-h); padding: 0 var(--ui-space-10) 0 var(--ui-space-8); border-radius: var(--ui-r-full); background: var(--ui-bar); box-shadow: var(--ui-shadow), 0 0 0 1px var(--ui-line); max-width: 480px; margin: 0 auto; }
 .ui-floatbar .ui-back { width: calc(44px * var(--ui-scale)); height: calc(44px * var(--ui-scale)); border-radius: 50%; border: 0; background: var(--ui-fill); display: grid; place-items: center; color: var(--ui-t2); flex: none; transition: background-color var(--ui-dur-fade) var(--ui-ease-fade); }
 .ui-floatbar .ui-items { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-.ui-floatbar .ui-items > :is(a, button) { display: flex; flex-direction: column; align-items: center; gap: var(--ui-space-2); font-size: var(--ui-fs-tiny); color: var(--ui-t4); padding: var(--ui-space-6) 0; border: 0; background: none; transition: color var(--ui-dur-fade) var(--ui-ease-fade); }
+.ui-floatbar .ui-items > :is(a, button) { display: flex; flex-direction: column; align-items: center; gap: var(--ui-space-2); font-size: var(--ui-fs-mini); color: var(--ui-t4); padding: var(--ui-space-6) 0; border: 0; background: none; transition: color var(--ui-dur-fade) var(--ui-ease-fade); }
 .ui-floatbar .ui-items svg { width: var(--ui-icon); height: var(--ui-icon); }
 .ui-tabbar.ui-static, .ui-floatbar.ui-static { position: relative; left: auto; right: auto; bottom: auto; z-index: 0; }
 .ui-floatbar.ui-static { margin: var(--ui-space-12); }
@@ -371,9 +379,9 @@ pre.ui-code > code { font: inherit; background: none; padding: 0; color: inherit
    마우스처럼 올릴 수 있는 입력에만(터치에서는 :hover 가 눌린 채 남는다). 올림은 누름보다 약하게: 기본색과 누름색 사이 토큰(*-hover). */
 @media (hover: hover) and (pointer: fine) {
   .ui-btn:hover:not(:active):not(:disabled), .ui-btn.ui-neutral:hover:not(:active):not(:disabled) { background: var(--ui-fill-hover); }
-  .ui-btn.ui-primary:hover:not(:active):not(:disabled) { background: var(--ui-accent-hover); }
+  .ui-btn.ui-primary:hover:not(:active):not(:disabled) { background: var(--ui-accent-solid-hover); }
   .ui-btn.ui-weak:hover:not(:active):not(:disabled) { background: var(--ui-accent-weak-hover); }
-  .ui-btn.ui-danger:hover:not(:active):not(:disabled) { background: var(--ui-danger-hover); }
+  .ui-btn.ui-danger:hover:not(:active):not(:disabled) { background: var(--ui-danger-solid-hover); }
   .ui-btn.ui-danger-weak:hover:not(:active):not(:disabled) { background: var(--ui-danger-weak-hover); }
   .ui-btn.ui-ghost:hover:not(:active):not(:disabled), .ui-btn.ui-text:hover:not(:active):not(:disabled) { background: var(--ui-ghost-hover); }
   .ui-row:not(.ui-static):hover:not(:active), label.ui-row.ui-static:hover:not(:active) { background: var(--ui-surface-hover); }
@@ -399,7 +407,7 @@ pre.ui-code > code { font: inherit; background: none; padding: 0; color: inherit
   .ui-switch:checked:hover:not(:active), .ui-check:checked:hover:not(:active) { background: var(--ui-accent-hover); }
   .ui-radio:not(:checked):hover:not(:active) { box-shadow: inset 0 0 0 2px var(--ui-control-hover); }
   .ui-input:hover:not(:active):not(:focus) { background: var(--ui-fill-hover); }
-  .ui-line-input:hover:not(:active):not(:focus) { border-bottom-color: var(--ui-t6); }
+  .ui-line-input:hover:not(:active):not(:focus) { border-bottom-color: var(--ui-control-hover); }
   .ui-search:hover:not(:active):not(:focus-within) { background: var(--ui-surface-hover); }
   .ui-search.ui-on-card:hover:not(:active):not(:focus-within) { background: var(--ui-fill-hover); }
   .ui-details > summary:hover:not(:active) { background: var(--ui-surface-hover); }
@@ -409,6 +417,21 @@ pre.ui-code > code { font: inherit; background: none; padding: 0; color: inherit
 
 /* ---------- 동작 줄이기 ----------
    이동·확대는 없애고 투명도 페이드(--ui-dur-fade)만 남긴다(WCAG 2.3.3). 불러오는 원은 돈다(지금 일하는 중이라는 정보). 데스크톱 가운데 창은 아래 블록이 자리를 잡는다 */
+/* 남은 시간: 숫자는 고정폭이고 바뀌기만 한다(움직이지 않음). 급할 때(ui-urgent)는 글자색만 — 색만으로 알리지 않게 옆 글은 쓰는 쪽이 */
+.ui-countdown { font-size: var(--ui-fs-h3); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-countdown.ui-l { font-size: var(--ui-fs-h1); }
+.ui-countdown.ui-xl { font-size: var(--ui-fs-countdown); line-height: 1.1; letter-spacing: -0.02em; }
+.ui-countdown.ui-urgent { color: var(--ui-danger-t); }
+/* 수 조절: [−] 값 [+]. 값 칸의 최소 폭(--ui-stepper-w)으로 자릿수가 바뀌어도 버튼이 움직이지 않는다 */
+.ui-stepper { --ui-stepper-btn: var(--ui-tap); --ui-stepper-w: 5ch; display: inline-flex; align-items: center; gap: var(--ui-space-12); }
+.ui-stepper > .ui-round-btn { width: var(--ui-stepper-btn); height: var(--ui-stepper-btn); background: var(--ui-fill); color: var(--ui-t1); flex: none; }
+.ui-stepper > [aria-disabled="true"] { opacity: .38; cursor: not-allowed; }
+.ui-stepper > [aria-disabled="true"]:active { transform: none; }
+.ui-stepper-v { min-width: var(--ui-stepper-w); text-align: center; font-size: var(--ui-fs-h2); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-t1); }
+.ui-stepper.ui-l { --ui-stepper-btn: var(--ui-tap-l); }
+.ui-stepper.ui-l .ui-stepper-v { font-size: var(--ui-fs-page); }
+.ui-stepper.ui-l > .ui-round-btn svg { width: 28px; height: 28px; }
+
 /* ---------- 움직임 ----------
    엇갈려 들어오기: 자식이 아래에서 떠오르며 차례로(--ui-stagger 간격). 6번째부터는 더 기다리지 않는다. 처음 그려질 때(나중에 더한 자식도) 한 번 */
 .ui-stagger > * { animation: ui-rise var(--ui-dur-move) var(--ui-ease-move) both; animation-delay: calc(var(--ui-stagger) * var(--ui-stagger-i, 0)); }

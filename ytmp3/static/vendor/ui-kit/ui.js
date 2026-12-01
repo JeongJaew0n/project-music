@@ -1,4 +1,4 @@
-/* ui-kit 0.4.3 */
+/* ui-kit 0.6.2 */
 /* ui-kit — 색 계산, 동작, 아이콘. 전역 UI(브라우저)와 UIColor(브라우저·Node)를 만든다.
    <head> 에서 defer 없이 읽으면 저장된 테마·시안·내 색이 첫 화면부터 적용된다(깜빡임 없음).
 
@@ -151,6 +151,19 @@
       Object.assign(lt, spec.light); Object.assign(dk, spec.dark);
       for (const [t, own, dir] of [[lt, spec.light || {}, -1], [dk, spec.dark || {}, 1]]) {
         t["on-danger"] = onColor(t.danger, 21, 0.2);
+        // 글자가 올라가는 색 바탕(주 버튼·채운 배지·위험 버튼): 그 위 글자가 4.5(WCAG AA) 가 되게, 색상·채도는 두고 밝기만 글자에서 멀어지게.
+        // 포인트 색 자체(켠 스위치·체크·진행 막대·로고)는 그대로 둔다. 누름은 같은 쪽으로 한 단계 더, 올림은 그 가운데
+        for (const [k, on] of [["accent", "on-accent"], ["danger", "on-danger"]]) {
+          if (!(`${k}-solid` in own)) {
+            const [L, C, H] = oklch(t[k]), away = oklch(t[on])[0] > L ? -1 : 1;
+            t[`${k}-solid`] = contrast(t[on], t[k]) >= 4.5 ? t[k] : fit(L, C, H, [t[on]], 4.5, away);
+            const [Ls] = oklch(t[`${k}-solid`]);
+            // 바탕을 바꾸지 않은 시안(이미 4.5)은 원래 누름색을 그대로 쓴다(4.5 를 지키면)
+            const keep = t[`${k}-solid`] === t[k] && contrast(t[on], t[`${k}-press`]) >= 4.5;
+            t[`${k}-solid-press`] = own[`${k}-solid-press`] || (keep ? t[`${k}-press`] : from(clamp(Ls + away * 0.07, 0, 1), C, H));
+            t[`${k}-solid-hover`] = own[`${k}-solid-hover`] || mix(t[`${k}-solid`], t[`${k}-solid-press`], 0.5);
+          }
+        }
         // 꺼짐 색: 꺼진 스위치 길·체크 동그라미·라디오 테두리. 회색 t5 를 카드·바탕·채움 위 3:1 까지 (누를 수 있는 것의 모양, WCAG 1.4.11)
         if (!("control" in own)) t.control = (([L, C, H]) => fit(L, C, H, [t.surface, t.bg, t.fill], 3, dir))(oklch(t.t5));
         // 마우스 올림: 기본색과 누름색 사이(누름보다 약하게). 손으로 고른 누름색을 따른다. 약한 색은 글자 대비 4.5 를 지키려고 기본색 쪽으로
@@ -175,7 +188,9 @@
 
     // 지켜야 할 대비. 실패한 항목 목록을 돌려준다(시험·생성기가 씀)
     const RULES = [["on-accent", "accent", 3], ["t1", "surface", 7], ["t4", "surface", 4.5], ["t4", "bg", 4.5], ["t4", "fill", 4.5], ["accent-weak-t", "accent-weak", 4.5], ["danger-t", "danger-weak", 4.5], ["on-danger", "danger", 3],
-      ["focus", "surface", 3], ["focus", "bg", 3], ["focus", "fill", 3], ["control", "surface", 3], ["control", "bg", 3], ["control", "fill", 3], ["on-accent", "accent-hover", 3], ["accent-weak-t", "accent-weak-hover", 4.5], ["danger-t", "danger-weak-hover", 4.5],
+      ["focus", "surface", 3], ["focus", "bg", 3], ["focus", "fill", 3], ["control", "surface", 3], ["control", "bg", 3], ["control", "fill", 3],
+      // 색 바탕 위 글자(주 버튼·채운 배지·위험 버튼)와 그 올림·누름: 4.5 (0.5 — 0.4 까지는 3)
+      ...["", "-hover", "-press"].flatMap((v) => [["on-accent", `accent-solid${v}`, 4.5], ["on-danger", `danger-solid${v}`, 4.5]]), ["on-accent", "accent-hover", 3], ["accent-weak-t", "accent-weak-hover", 4.5], ["danger-t", "danger-weak-hover", 4.5],
       ...["danger", "warning", "success"].flatMap((k) => [`${k}-weak`, "surface", "bg"].map((bg) => [`${k}-t`, bg, 4.5]))];   // 뜻 색 글자: 배지·타일과 쓰는 쪽 글자
     const check = (t) => RULES.map(([a, b, min]) => ({ a, b, min, ratio: +contrast(t[a], t[b]).toFixed(2) })).filter((r) => r.ratio < r.min);
 
@@ -433,6 +448,7 @@
     back: S('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
     x: S('<path d="M6 6l12 12M18 6L6 18"/>'),
     plus: S('<path d="M12 5v14M5 12h14"/>'),
+    minus: S('<path d="M5 12h14"/>'),
     check: S('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
     search: S('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>'),
     bell: S('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'),
@@ -665,6 +681,67 @@
   function haptic(kind = "tick") {
     if (!cfg.haptics || !Motion.recipes.haptic[kind] || typeof navigator.playHaptics !== "function") return false;
     try { const r = navigator.playHaptics(kind); r?.catch?.(() => {}); return true; } catch { return false; }
+  }
+
+  /* ---------- 남은 시간 · 수 조절 ---------- */
+  // 남은 시간의 꼴(초는 올림): 1시간 미만 4:59, 1시간 이상 1:29:58, 하루 이상 "1일 2:10:05". 읽는 이름은 1시간 넘으면 초를 뺀다
+  function remaining(ms, prefix = "남은 시간") {
+    const t = Math.max(0, Math.ceil((Number(ms) || 0) / 1000)), d = Math.floor(t / 86400), h = Math.floor((t % 86400) / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+    const p2 = (n) => String(n).padStart(2, "0");
+    const text = d ? `${d}일 ${h}:${p2(m)}:${p2(sec)}` : h ? `${h}:${p2(m)}:${p2(sec)}` : `${m}:${p2(sec)}`;
+    const words = t >= 3600 ? [d && `${d}일`, h && `${h}시간`, m && `${m}분`] : [m && `${m}분`, (sec || !m) && `${sec}초`];
+    return { text, label: `${prefix} ${words.filter(Boolean).join(" ")}`.trim() };
+  }
+  // [data-ui-countdown="ISO 시각|밀리초"]: 보이는 초가 바뀌는 순간에만 한 번씩 고친다. 안 보이면 멈추고, 0 이 되면 ui:end 를 한 번
+  const countdowns = new Map();   // 요소 → { at, timer, ended }
+  function tickCountdown(n) {
+    const st = countdowns.get(n); if (!st) return;
+    clearTimeout(st.timer);
+    if (!n.isConnected) { countdowns.delete(n); return; }
+    const left = st.at - Date.now(), r = remaining(left, n.dataset.uiLabel || "남은 시간");
+    if (n.textContent !== r.text) n.textContent = r.text;
+    if (n.getAttribute("aria-label") !== r.label) n.setAttribute("aria-label", r.label);
+    if (left <= 0) { if (!st.ended) { st.ended = true; n.dispatchEvent(new CustomEvent("ui:end", { bubbles: true })); } return; }
+    if (doc.hidden) return;
+    const s = Math.ceil(left / 1000);
+    st.timer = setTimeout(() => { if (!doc.hidden) tickCountdown(n); }, left - (s - 1) * 1000 + 5);   // 다음 초 경계 바로 뒤
+  }
+  function startCountdown(n) {
+    const v = n.dataset.uiCountdown, at = /^\d+$/.test(v) ? Number(v) : Date.parse(v);
+    clearTimeout(countdowns.get(n)?.timer);
+    if (!Number.isFinite(at)) { countdowns.delete(n); return; }
+    if (!n.hasAttribute("role")) n.setAttribute("role", "timer");
+    n.setAttribute("aria-live", "off");
+    countdowns.set(n, { at, timer: 0, ended: false });
+    tickCountdown(n);
+  }
+  // 안 보이면 예약을 모두 지우고(멈춤), 다시 보이면 바로 맞춘다
+  doc.addEventListener("visibilitychange", () => countdowns.forEach((st, n) => { clearTimeout(st.timer); if (!doc.hidden) tickCountdown(n); }));
+
+  // .ui-stepper[data-min][data-max][data-step][data-value][data-unit][data-label]: [−] 값 [+], 누르기만으로 한 단계씩
+  const stepNum = (s, k, d) => { const v = parseFloat(s.dataset[k]); return Number.isFinite(v) ? v : d; };
+  function paintStepper(s) {
+    const label = s.dataset.label || "값";
+    if (!s.querySelector(":scope > [data-ui-step]")) {
+      s.innerHTML = `<button type="button" class="ui-round-btn" data-ui-step="-1">${icon("minus")}</button><output class="ui-stepper-v" aria-live="polite"></output><button type="button" class="ui-round-btn" data-ui-step="1">${icon("plus")}</button>`;
+    }
+    s.setAttribute("role", "group"); s.setAttribute("aria-label", label);
+    const [dn, up] = s.querySelectorAll(":scope > [data-ui-step]"), out = s.querySelector(":scope > .ui-stepper-v");
+    const min = stepNum(s, "min", -Infinity), max = stepNum(s, "max", Infinity), v = Math.min(max, Math.max(min, stepNum(s, "value", 0)));
+    dn.setAttribute("aria-label", `${label} 줄이기`); up.setAttribute("aria-label", `${label} 늘리기`);
+    // 끝에 닿은 버튼은 꺼짐. disabled 가 아니라 aria-disabled 라 키보드 포커스가 남는다
+    dn.setAttribute("aria-disabled", String(v <= min)); up.setAttribute("aria-disabled", String(v >= max));
+    if (out && !controlled(s)) { const txt = `${v}${s.dataset.unit || ""}`; if (out.textContent !== txt) out.textContent = txt; }
+  }
+  function stepBy(btn) {
+    const s = btn.parentElement;
+    if (btn.getAttribute("aria-disabled") === "true") return;
+    const min = stepNum(s, "min", -Infinity), max = stepNum(s, "max", Infinity), step = stepNum(s, "step", 1), v = stepNum(s, "value", 0);
+    const next = Math.min(max, Math.max(min, +(v + Number(btn.dataset.uiStep) * step).toFixed(6)));
+    if (next === v) return;
+    if (!controlled(s)) { s.dataset.value = String(next); paintStepper(s); }
+    if (s.hasAttribute("data-ui-haptic")) haptic("tick");   // 키트 부품은 스스로 울리지 않는다 — 단 쓰는 쪽이 켠 것만
+    s.dispatchEvent(new CustomEvent("ui:change", { bubbles: true, detail: { value: next } }));
   }
 
   /* ---------- 오버레이 ---------- */
@@ -1008,6 +1085,8 @@
     const back = t.closest("[data-ui-back]");
     if (back) setView("list", back.closest(".ui-list-detail") || undefined);
     if (t.closest("[data-ui-theme]")) cycleTheme();
+    const stepBtn = t.closest(".ui-stepper > [data-ui-step]");
+    if (stepBtn) stepBy(stepBtn);
     const navItem = t.closest("[data-ui-nav] [data-ui-nav-id]");
     if (navItem) { nav.set(navItem.dataset.uiNavId); fire("ui:nav", { id: navItem.dataset.uiNavId }); }
     const pal = t.closest("[data-ui-palette]");
@@ -1026,6 +1105,8 @@
   function enhance(r) {
     watchSegs(r);
     all(r, "[data-ui-icon], [data-ui-tab-icon]").forEach(paintIcon);
+    all(r, "[data-ui-countdown]").forEach(startCountdown);
+    all(r, ".ui-stepper").forEach(paintStepper);
     all(r, ROVE_GROUP).forEach(rove);
     const g = r.parentElement?.closest(ROVE_GROUP); if (g) rove(g);   // 묶음에 칸 하나를 나중에 넣은 경우
     if (navState) all(r, "[data-ui-nav]").forEach(paintNav);
@@ -1033,6 +1114,8 @@
   new MutationObserver((ms) => {
     for (const m of ms) {
       if (m.type === "attributes") {
+        if (m.attributeName === "data-ui-countdown") { startCountdown(m.target); continue; }
+        if (m.attributeName === "data-value") { if (m.target.matches(".ui-stepper")) paintStepper(m.target); continue; }
         if (m.attributeName.startsWith("data-ui-")) { if (m.target.matches("[data-ui-icon], [data-ui-tab-icon]")) paintIcon(m.target); continue; }
         // 쓰는 쪽(React 등)이 고른 칸을 바꾸면 막대와 Tab 멈춤이 따라간다
         const g = m.target.parentElement;
@@ -1042,7 +1125,7 @@
       }
       for (const n of m.addedNodes) if (n.nodeType === 1) enhance(n);
     }
-  }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-ui-icon", "data-ui-tab-icon", "aria-pressed", "aria-selected"] });
+  }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-ui-icon", "data-ui-tab-icon", "aria-pressed", "aria-selected", "data-ui-countdown", "data-value"] });
   const ready = () => { enhance(doc); doc.fonts?.ready.then(() => layoutSegs()); };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", ready); else ready();
 
@@ -1051,7 +1134,7 @@
     getTheme, isDark, setTheme, cycleTheme, getPalette, setPalette,
     setAccent, accentCSS, getAccent: () => root.dataset.uiAccent || null,
     icon, tabIcon, icons: Object.keys(ICONS), nav,
-    toast, sheet, dialog, closeTop, setView, transition, fx: Object.freeze(fx), haptic, setFeel, getFeel: () => feelOf(root),
+    toast, sheet, dialog, closeTop, setView, transition, remaining: (ms) => remaining(ms), fx: Object.freeze(fx), haptic, setFeel, getFeel: () => feelOf(root),
     layoutSegs, palDots,
     setScroller(n) { scroller = n; },
     config(o = {}) { if (o.toastMs > 0) cfg.toastMs = o.toastMs; if (typeof o.haptics === "boolean") cfg.haptics = o.haptics; return { ...cfg }; },

@@ -1,4 +1,4 @@
-/* ui-kit 0.4.3 */
+/* ui-kit 0.6.2 */
 /* ui-kit tokens — tools/gen.mjs 가 kit/ui.js 의 시안으로 만든 파일. 직접 고치지 않는다.
    토큰은 모두 @layer ui-tokens 안에 있다: 쓰는 쪽의 레이어 밖 :root { --ui-… } 가 어떤 모드·시안에서도 이긴다. */
 @font-face { font-family: "Kit Sans"; src: url("fonts/KitSans-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -28,8 +28,8 @@
   --ui-fs-caption: calc(13px * var(--ui-scale));
   --ui-lh-caption: calc(19.5px * var(--ui-scale));
   --ui-fs-mini: calc(12px * var(--ui-scale));
-  --ui-fs-tiny: calc(11px * var(--ui-scale));
-  --ui-lh-tiny: calc(16.5px * var(--ui-scale));
+  --ui-fs-tiny: calc(12px * var(--ui-scale));
+  --ui-lh-tiny: calc(18px * var(--ui-scale));
   --ui-btn-h-s: calc(32px * var(--ui-scale));
   --ui-btn-h-m: calc(40px * var(--ui-scale));
   --ui-btn-h-l: calc(48px * var(--ui-scale));
@@ -51,6 +51,9 @@
   --ui-tile-size-s: calc(32px * var(--ui-scale));
   --ui-tile-size-l: calc(56px * var(--ui-scale));
   --ui-icon: calc(24px * var(--ui-scale));
+  --ui-fs-countdown: calc(88px * var(--ui-scale));
+  --ui-tap-l: calc(64px * var(--ui-scale));
+  --ui-reach-size: calc(44px * var(--ui-scale));
   --ui-row-h: calc(57px * var(--ui-scale));
   --ui-switch-w: calc(50px * var(--ui-scale));
   --ui-switch-h: calc(30px * var(--ui-scale));
@@ -88,6 +91,7 @@
   --ui-r-16: calc(16px * var(--ui-scale));
   --ui-r-20: calc(20px * var(--ui-scale));
   --ui-r-full: 999px;
+  --ui-input-line: var(--ui-control);
   --ui-z-bar: 30;
   --ui-z-tabbar: 40;
   --ui-z-overlay: 80;
@@ -175,6 +179,12 @@
   --ui-toast-t: #ffffff;
   --ui-gnb: rgba(255,255,255,.86);
   --ui-on-danger: #ffffff;
+  --ui-accent-solid: #1f72e5;
+  --ui-accent-solid-press: #145ec2;
+  --ui-accent-solid-hover: #1a68d3;
+  --ui-danger-solid: #de3043;
+  --ui-danger-solid-press: #c4052f;
+  --ui-danger-solid-hover: #d11f39;
   --ui-control: #828c98;
   --ui-accent-hover: #2673e8;
   --ui-accent-weak-hover: #ddecfd;
@@ -231,6 +241,12 @@
     --ui-toast-t: #ffffff;
     --ui-gnb: rgba(16,16,18,.86);
     --ui-on-danger: #ffffff;
+    --ui-accent-solid: #2271e3;
+    --ui-accent-solid-press: #175dc1;
+    --ui-accent-solid-hover: #1c67d2;
+    --ui-danger-solid: #da3748;
+    --ui-danger-solid-press: #c11734;
+    --ui-danger-solid-hover: #cd293e;
     --ui-control: #7c8088;
     --ui-accent-hover: #367fef;
     --ui-accent-weak-hover: #1f304e;
@@ -287,6 +303,12 @@
   --ui-toast-t: #ffffff;
   --ui-gnb: rgba(16,16,18,.86);
   --ui-on-danger: #ffffff;
+  --ui-accent-solid: #2271e3;
+  --ui-accent-solid-press: #175dc1;
+  --ui-accent-solid-hover: #1c67d2;
+  --ui-danger-solid: #da3748;
+  --ui-danger-solid-press: #c11734;
+  --ui-danger-solid-hover: #cd293e;
   --ui-control: #7c8088;
   --ui-accent-hover: #367fef;
   --ui-accent-weak-hover: #1f304e;
@@ -345,6 +367,12 @@
   --ui-toast-t: #ffffff;
   --ui-gnb: rgba(255,255,255,.86);
   --ui-on-danger: #ffffff;
+  --ui-accent-solid: #1f845b;
+  --ui-accent-solid-press: #116e4a;
+  --ui-accent-solid-hover: #187952;
+  --ui-danger-solid: #de3043;
+  --ui-danger-solid-press: #c4052f;
+  --ui-danger-solid-hover: #d11f39;
   --ui-control: #7e8d87;
   --ui-accent-hover: #009162;
   --ui-accent-weak-hover: #d3f3e5;
@@ -401,6 +429,12 @@
     --ui-toast-t: #ffffff;
     --ui-gnb: rgba(14,19,18,.86);
     --ui-on-danger: #ffffff;
+    --ui-accent-solid: #1fc48a;
+    --ui-accent-solid-press: #18a877;
+    --ui-accent-solid-hover: #1bb680;
+    --ui-danger-solid: #da3748;
+    --ui-danger-solid-press: #c11734;
+    --ui-danger-solid-hover: #cd293e;
     --ui-control: #75847e;
     --ui-accent-hover: #1bb680;
     --ui-accent-weak-hover: #163930;
@@ -457,6 +491,12 @@
   --ui-toast-t: #ffffff;
   --ui-gnb: rgba(14,19,18,.86);
   --ui-on-danger: #ffffff;
+  --ui-accent-solid: #1fc48a;
+  --ui-accent-solid-press: #18a877;
+  --ui-accent-solid-hover: #1bb680;
+  --ui-danger-solid: #da3748;
+  --ui-danger-solid-press: #c11734;
+  --ui-danger-solid-hover: #cd293e;
   --ui-control: #75847e;
   --ui-accent-hover: #1bb680;
   --ui-accent-weak-hover: #163930;
@@ -515,6 +555,12 @@
   --ui-toast-t: #ffffff;
   --ui-gnb: rgba(255,255,255,.86);
   --ui-on-danger: #ffffff;
+  --ui-accent-solid: #c75108;
+  --ui-accent-solid-press: #a34718;
+  --ui-accent-solid-hover: #b54c12;
+  --ui-danger-solid: #e0245e;
+  --ui-danger-solid-press: #c01848;
+  --ui-danger-solid-hover: #d01e53;
   --ui-control: #94877e;
   --ui-accent-hover: #e5621b;
   --ui-accent-weak-hover: #fde7d9;
@@ -571,6 +617,12 @@
     --ui-toast-t: #ffffff;
     --ui-gnb: rgba(20,17,15,.86);
     --ui-on-danger: #ffffff;
+    --ui-accent-solid: #ff8a4c;
+    --ui-accent-solid-press: #f0773a;
+    --ui-accent-solid-hover: #f88143;
+    --ui-danger-solid: #da3367;
+    --ui-danger-solid-press: #c10f53;
+    --ui-danger-solid-hover: #cd245d;
     --ui-control: #83776f;
     --ui-accent-hover: #f88143;
     --ui-accent-weak-hover: #42291b;
@@ -627,6 +679,12 @@
   --ui-toast-t: #ffffff;
   --ui-gnb: rgba(20,17,15,.86);
   --ui-on-danger: #ffffff;
+  --ui-accent-solid: #ff8a4c;
+  --ui-accent-solid-press: #f0773a;
+  --ui-accent-solid-hover: #f88143;
+  --ui-danger-solid: #da3367;
+  --ui-danger-solid-press: #c10f53;
+  --ui-danger-solid-hover: #cd245d;
   --ui-control: #83776f;
   --ui-accent-hover: #f88143;
   --ui-accent-weak-hover: #42291b;
@@ -685,6 +743,12 @@
   --ui-toast-t: #ffffff;
   --ui-gnb: rgba(255,255,255,.86);
   --ui-on-danger: #ffffff;
+  --ui-accent-solid: #161616;
+  --ui-accent-solid-press: #000000;
+  --ui-accent-solid-hover: #030303;
+  --ui-danger-solid: #de3043;
+  --ui-danger-solid-press: #c4052f;
+  --ui-danger-solid-hover: #d11f39;
   --ui-control: #898989;
   --ui-accent-hover: #030303;
   --ui-accent-weak-hover: #ffedac;
@@ -741,6 +805,12 @@
     --ui-toast-t: #ffffff;
     --ui-gnb: rgba(13,13,13,.86);
     --ui-on-danger: #ffffff;
+    --ui-accent-solid: #f5f5f5;
+    --ui-accent-solid-press: #dadada;
+    --ui-accent-solid-hover: #e7e7e7;
+    --ui-danger-solid: #da3748;
+    --ui-danger-solid-press: #c11734;
+    --ui-danger-solid-hover: #cd293e;
     --ui-control: #7a7a7a;
     --ui-accent-hover: #e7e7e7;
     --ui-accent-weak-hover: #423915;
@@ -797,6 +867,12 @@
   --ui-toast-t: #ffffff;
   --ui-gnb: rgba(13,13,13,.86);
   --ui-on-danger: #ffffff;
+  --ui-accent-solid: #f5f5f5;
+  --ui-accent-solid-press: #dadada;
+  --ui-accent-solid-hover: #e7e7e7;
+  --ui-danger-solid: #da3748;
+  --ui-danger-solid-press: #c11734;
+  --ui-danger-solid-hover: #cd293e;
   --ui-control: #7a7a7a;
   --ui-accent-hover: #e7e7e7;
   --ui-accent-weak-hover: #423915;
@@ -808,6 +884,52 @@
   --ui-focus: #f5f5f5;
   color-scheme: dark; }
 
+@supports (color: oklch(from red l c h)) {
+:root {
+  --ui-accent-solid: oklch(from var(--ui-accent) calc(l - 0.0498) c h);
+  --ui-danger-solid: oklch(from var(--ui-danger) calc(l - 0.0497) c h);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --ui-accent-solid: oklch(from var(--ui-accent) calc(l - 0.0811) c h);
+    --ui-danger-solid: oklch(from var(--ui-danger) calc(l - 0.0799) c h); } }
+:root[data-theme="dark"] {
+  --ui-accent-solid: oklch(from var(--ui-accent) calc(l - 0.0811) c h);
+  --ui-danger-solid: oklch(from var(--ui-danger) calc(l - 0.0799) c h); }
+
+:root[data-palette="mint"] {
+  --ui-accent-solid: oklch(from var(--ui-accent) calc(l - 0.0711) c h);
+  --ui-danger-solid: oklch(from var(--ui-danger) calc(l - 0.0497) c h);
+}
+@media (prefers-color-scheme: dark) { :root[data-palette="mint"]:not([data-theme="light"]) {
+    --ui-accent-solid: var(--ui-accent);
+    --ui-danger-solid: oklch(from var(--ui-danger) calc(l - 0.0799) c h); } }
+:root[data-palette="mint"][data-theme="dark"] {
+  --ui-accent-solid: var(--ui-accent);
+  --ui-danger-solid: oklch(from var(--ui-danger) calc(l - 0.0799) c h); }
+
+:root[data-palette="sunset"] {
+  --ui-accent-solid: oklch(from var(--ui-accent) calc(l - 0.1008) c h);
+  --ui-danger-solid: var(--ui-danger);
+}
+@media (prefers-color-scheme: dark) { :root[data-palette="sunset"]:not([data-theme="light"]) {
+    --ui-accent-solid: var(--ui-accent);
+    --ui-danger-solid: oklch(from var(--ui-danger) calc(l - 0.0607) c h); } }
+:root[data-palette="sunset"][data-theme="dark"] {
+  --ui-accent-solid: var(--ui-accent);
+  --ui-danger-solid: oklch(from var(--ui-danger) calc(l - 0.0607) c h); }
+
+:root[data-palette="mono"] {
+  --ui-accent-solid: var(--ui-accent);
+  --ui-danger-solid: oklch(from var(--ui-danger) calc(l - 0.0497) c h);
+}
+@media (prefers-color-scheme: dark) { :root[data-palette="mono"]:not([data-theme="light"]) {
+    --ui-accent-solid: var(--ui-accent);
+    --ui-danger-solid: oklch(from var(--ui-danger) calc(l - 0.0799) c h); } }
+:root[data-palette="mono"][data-theme="dark"] {
+  --ui-accent-solid: var(--ui-accent);
+  --ui-danger-solid: oklch(from var(--ui-danger) calc(l - 0.0799) c h); }
+
+}
 [data-ui-feel="standard"] {
   --ui-check-pop: 1.06;
   --ui-dur-check-pop: calc(0.26s * var(--ui-motion));

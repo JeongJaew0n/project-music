@@ -1,4 +1,4 @@
-/* ui-kit 0.4.3 */
+/* ui-kit 0.6.2 */
 // ui-kit 전역 타입 — ui.js 가 window 에 만드는 UI 와 UIColor.
 // 쓰는 쪽(TypeScript·Vite)에서: tsconfig 의 "include" 에 이 파일을 넣거나, 아무 .ts 파일 맨 위에
 //   /// <reference path="../vendor/ui-kit/ui.d.ts" />
@@ -107,6 +107,8 @@ declare global {
 
     /** 화면 전환: update 를 한 번 부르고 그 종류대로 바뀐다. update 가 던지면 거절. event.hasUAVisualTransition 이면 움직이지 않음 */
     transition(update: () => unknown, options?: { type?: UITransitionType; event?: { hasUAVisualTransition?: boolean } }): Promise<void>;
+    /** 남은 시간의 꼴(초는 올림): 4:59 · 1:29:58 · "1일 2:10:05", 읽는 이름 "남은 시간 4분 59초"(1시간 넘으면 초 뺌) */
+    remaining(ms: number): { text: string; label: string };
     /** 놀이 효과(드문 순간에만) */
     readonly fx: UIFx;
     /** 햅틱: navigator.playHaptics 가 있을 때만. 울렸으면 true */
@@ -166,8 +168,10 @@ declare global {
     "ui:play": CustomEvent<{ kind: "pop" | "shake" | "celebrate" | "count"; level: UIFeel }>;
   }
   interface HTMLElementEventMap {
-    /** 세그먼트·탭·칩·고르기 칸 묶음에서 */
-    "ui:change": CustomEvent<{ value: string }>;
+    /** 세그먼트·탭·칩·고르기 칸 묶음에서(value 는 글), .ui-stepper 에서(value 는 수) */
+    "ui:change": CustomEvent<{ value: string | number }>;
+    /** [data-ui-countdown] 이 0 이 되면 한 번 */
+    "ui:end": CustomEvent<null>;
     /** .ui-list-detail 에서 */
     "ui:view": CustomEvent<{ view: "list" | "detail"; value?: string }>;
   }
