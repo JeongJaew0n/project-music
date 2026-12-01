@@ -11,7 +11,7 @@ AI 로 깔끔한 음원을 뽑아내는 작업 공간. 지금은 **유튜브 →
 - `~/Downloads` 등 macOS 보호 폴더를 기본값으로 쓰지 않는다 — LaunchAgent 로 도는 서버가 TCC 권한 창에서 멈춘다.
 
 ## ytmp3
-- 화면: `uv run ytmp3-web` ([::1]:8765, `--host`·`--port`·`--no-open`·`-o` 기본 저장 폴더·`--cuts` 잘라낸 곡 폴더·`--fixed-out`·`--no-reveal`·`--test-mode` 소리 끔). 받기와 구간 자르기가 한 화면이다. 표준 라이브러리 http.server. Python 수정 후 재시작, `static/` 은 새로고침만.
+- 화면: `uv run ytmp3-web` ([::1]:8765, `--host`·`--port`·`--no-open`·`-o` 기본 저장 폴더·`--cuts` 잘라낸 곡 폴더·`--fixed-out`·`--no-reveal`·`--test-mode` 소리 끔). 받기 · 받은 곡(구간 자르기) · 잘라낸 곡 세 화면을 하단바·메뉴바로 오간다(ui-kit). 표준 라이브러리 http.server. Python 수정 후 재시작, `static/` 은 새로고침만.
 - **127.0.0.1 에 바인딩하지 않는다.** 이 맥의 tailscaled(userspace)가 tailnet 에서 온 연결을 127.0.0.1:<포트> 로 넘겨, 인증 없는 이 앱이 tailnet 전체(회사 컴퓨터 포함)에 열린다. 기본 `::1` 을 지킨다.
 - 홈 서버(tailnet-home): LaunchAgent `com.jjw.ytmp3` 가 [::1]:8740 으로 띄우고 `/apps/ytmp3/` 로 proxy 한다(세션마스터가 관리). 폰 주소 http://jjwui-macbookpro.tailb5e88c.ts.net/apps/ytmp3/, 맥에서는 http://localhost:8700/apps/ytmp3/. 코드를 고치면 `launchctl kickstart -k gui/$(id -u)/com.jjw.ytmp3`. 로그 `~/Library/Logs/ytmp3-server.log`. proxy 요청(X-Forwarded-*)은 저장 폴더 변경·Finder 열기가 막힌다. POST 는 JSON + 같은 출처만 받는다.
 - 명령줄: `uv run ytmp3 <URL> [<URL> ...] [-o 폴더]` — 기본 저장 폴더 `studio/downloads/`, 파일 이름은 `<영상 제목>.mp3`.
@@ -39,6 +39,7 @@ AI 로 깔끔한 음원을 뽑아내는 작업 공간. 지금은 **유튜브 →
 | 경로 | 책임 |
 |---|---|
 | `ytmp3/` | 유튜브 링크 → mp3 (FeatureGroup). `extract.py` 엔진 · `__main__.py` 명령줄 · `web.py` + `static/` 화면(구간 자르기 화면도 여기) |
+| `ytmp3/static/vendor/ui-kit/` | 화면이 쓰는 ui-kit 사본(판 번호는 각 파일 첫 줄). **고치지 않는다** — 판 올리기는 `node ~/my/Dev/ui-kit/tools/adopt.mjs ~/my/Dev/project-music --from 0.<y> --to ytmp3/static/vendor/ui-kit` 뒤 `uv run pytest -q`(화면 자동 점검 `tests/test_screen.py` 포함) |
 | `songcut/` | 구간 자르기 (FeatureGroup). `cut.py` 자르기·시간 해석 · `analyze.py` 소리 크기·조용한 구간·파형 · `__main__.py` 명령줄 |
 | `shared/` | 여러 FeatureGroup 이 함께 쓰는 것. `paths.py` 작업실 경로 |
 | `tests/` | 시험 |
