@@ -1,4 +1,4 @@
-/* ui-kit 0.6.2 */
+/* ui-kit 0.6.3 */
 /* ui-kit components — tokens.css 다음에 읽는다.
    - 모든 클래스는 ui- 로 시작한다(부분·꾸밈 포함): <button class="ui-btn ui-primary ui-l">
    - 글자 크기·치수·모서리·시간은 모두 --ui- 토큰을 쓴다. 쓰는 쪽은 :root 에서 토큰을 바꾼다(tokens.css 참고).
@@ -122,8 +122,8 @@ html:has(> body.ui-app) { background: var(--ui-bg); }
 .ui-card-head { display: flex; align-items: center; gap: var(--ui-space-8); padding: var(--ui-space-20) var(--ui-pad) var(--ui-space-6); }
 .ui-card-head :is(h2, h3) { font-size: var(--ui-fs-body-l); line-height: 1.4; font-weight: 700; color: var(--ui-t1); flex: 1; }
 .ui-card-head .ui-more { font-size: var(--ui-fs-sub); color: var(--ui-t4); border: 0; background: none; padding: var(--ui-space-4) 0; display: inline-flex; align-items: center; transition: color var(--ui-dur-fade) var(--ui-ease-fade); position: relative; }
-/* 글자만 한 줄이라 29px — 모양은 그대로 두고 누르는 자리만 위아래로 넓힌다(보조 동작 32 이상) */
-.ui-card-head .ui-more::before { content: ""; position: absolute; inset: calc(var(--ui-space-4) * -1) calc(var(--ui-space-8) * -1); }
+/* 글자만 한 줄이라 29px — 모양은 그대로 두고 누르는 자리만 위아래·좌우 8 씩 넓힌다(45 × 글자 폭 + 16) */
+.ui-card-head .ui-more::before { content: ""; position: absolute; inset: calc(var(--ui-space-8) * -1); }
 .ui-card-head .ui-more svg { width: 16px; height: 16px; }
 .ui-rows { display: flex; flex-direction: column; padding-block: var(--ui-space-6); }
 .ui-rows.ui-flush { padding: 0; }
@@ -158,8 +158,12 @@ label.ui-row.ui-static { cursor: pointer; }
 .ui-banner .ui-txt { flex: 1; min-width: 0; }
 .ui-banner .ui-t { font-size: var(--ui-fs-body-l); font-weight: 700; line-height: 1.4; }
 .ui-banner .ui-d { font-size: var(--ui-fs-sub); color: var(--ui-t4); }
-.ui-banner .ui-x { position: absolute; top: -4px; right: -4px; width: 40px; height: 40px; border: 0; background: none; color: var(--ui-t5); display: grid; place-items: center; border-radius: 50%; transition: background-color var(--ui-dur-fade) var(--ui-ease-fade), color var(--ui-dur-fade) var(--ui-ease-fade); }
+.ui-banner .ui-x { position: absolute; top: var(--ui-space-2); right: var(--ui-space-2); width: 40px; height: 40px; border: 0; background: none; color: var(--ui-t5); display: grid; place-items: center; border-radius: 50%; transition: background-color var(--ui-dur-fade) var(--ui-ease-fade), color var(--ui-dur-fade) var(--ui-ease-fade); }
 .ui-banner .ui-x svg { width: 18px; height: 18px; }
+/* 보이는 원 40 — 누르는 자리만 사방 2 씩(44). 카드가 넘친 것을 자르므로 모서리에서 2 안쪽에 둔다(0.6.2 까지는 −4 라 위 4px 가 잘렸음) */
+.ui-banner .ui-x::before { content: ""; position: absolute; inset: calc(var(--ui-space-2) * -1); }
+/* 닫기의 누르는 자리(오른쪽 위 44) 아래로 버튼·글자가 들어가지 않게 그 칸을 비운다 — 닫기와 하기가 한 자리에서 겹치면 잘못 누른다 */
+.ui-banner:has(> .ui-x) { padding-right: calc(var(--ui-reach-size) + var(--ui-space-4)); }
 .ui-big-num { padding: var(--ui-space-20) var(--ui-pad) var(--ui-space-4); }
 .ui-big-num small { display: block; font-size: var(--ui-fs-sub); color: var(--ui-t4); }
 .ui-big-num b { display: block; font-size: var(--ui-fs-h1); line-height: 1.35; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
@@ -195,6 +199,9 @@ label.ui-row.ui-static { cursor: pointer; }
 .ui-tabs::-webkit-scrollbar { display: none; }
 .ui-tab { flex: none; border: 0; background: none; padding: var(--ui-space-12) 0 var(--ui-space-10); font-size: var(--ui-fs-body-l); font-weight: 600; color: var(--ui-t4); position: relative; transition: color var(--ui-dur-fade) var(--ui-ease-fade); }
 .ui-tab[aria-selected="true"] { color: var(--ui-t1); }
+/* 폭이 글자만큼이라 짧은 탭은 좁다 — 탭 사이(24)의 절반씩 좌우로 넓혀 누르는 자리 44(이웃과 맞닿기만, 밑줄은 ::after 그대로) */
+.ui-tab { min-width: calc(var(--ui-reach-size) - 2 * var(--ui-space-12)); }
+.ui-tab::before { content: ""; position: absolute; inset: 0 calc(var(--ui-space-12) * -1); }
 .ui-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ui-t1); border-radius: var(--ui-r-2); }
 .ui-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--ui-fill); border-radius: var(--ui-r-10); padding: var(--ui-space-4); position: relative; isolation: isolate; align-self: flex-start; }
 .ui-seg.ui-block { display: grid; width: 100%; align-self: stretch; }
@@ -222,7 +229,7 @@ textarea.ui-input { height: auto; min-height: calc(var(--ui-input-h) * 2); paddi
 .ui-line-input::placeholder { color: var(--ui-t4); }
 .ui-search { display: flex; align-items: center; gap: var(--ui-space-8); height: var(--ui-tap); border-radius: var(--ui-r-input); background: var(--ui-surface); padding: 0 var(--ui-space-14); color: var(--ui-t5); box-shadow: inset 0 -1.5px 0 var(--ui-input-line); transition: box-shadow var(--ui-dur-fade) var(--ui-ease-fade); }
 .ui-search.ui-on-card { background: var(--ui-fill); }
-.ui-search input { border: 0; background: none; outline: none; flex: 1; min-width: 0; font-size: var(--ui-fs-body-l); color: var(--ui-t1); }
+.ui-search input { border: 0; background: none; outline: none; flex: 1; min-width: 0; align-self: stretch; padding: 0; font-size: var(--ui-fs-body-l); color: var(--ui-t1); }
 .ui-search input::placeholder { color: var(--ui-t4); }
 .ui-search input::-webkit-search-cancel-button { display: none; }
 .ui-search svg { width: 20px; height: 20px; flex: none; }
@@ -230,6 +237,8 @@ textarea.ui-input { height: auto; min-height: calc(var(--ui-input-h) * 2); paddi
 .ui-switch { --ui-switch-knob: calc(var(--ui-switch-h) - 6px); appearance: none; -webkit-appearance: none; width: var(--ui-switch-w); height: var(--ui-switch-h); border-radius: var(--ui-r-full); background: var(--ui-control); position: relative; cursor: pointer; transition: background-color var(--ui-dur-move) var(--ui-ease-fade); flex: none; margin: 0; }
 .ui-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: var(--ui-switch-knob); height: var(--ui-switch-knob); border-radius: 50%; background: var(--ui-knob); box-shadow: var(--ui-shadow-knob); transition: transform var(--ui-dur-snappy) var(--ui-ease-snappy); }
 .ui-switch:checked { background: var(--ui-accent); }
+/* 보이는 높이 30 — 누르는 자리만 위아래로 44 (::after 는 손잡이) */
+.ui-switch::before { content: ""; position: absolute; inset: calc((var(--ui-switch-h) - var(--ui-reach-size)) / 2) 0; }
 .ui-switch:checked::after { transform: translateX(calc(var(--ui-switch-w) - var(--ui-switch-knob) - 6px)); background: var(--ui-on-accent); }
 .ui-check { appearance: none; -webkit-appearance: none; width: var(--ui-check); height: var(--ui-check); border-radius: 50%; background: var(--ui-control); display: grid; place-items: center; margin: 0; cursor: pointer; transition: background-color var(--ui-dur-fade) var(--ui-ease-fade); flex: none; }
 .ui-check::after { content: ""; width: 42%; height: 25%; border-left: 2.5px solid var(--ui-knob); border-bottom: 2.5px solid var(--ui-knob); transform: translateY(-1px) rotate(-45deg); }
@@ -300,6 +309,9 @@ pre.ui-code > code { font: inherit; background: none; padding: 0; color: inherit
 .ui-topbar > .ui-in.ui-has-back { padding-left: max(4px, env(safe-area-inset-left, 0px)); }
 .ui-topbar .ui-brand { display: inline-flex; align-items: center; gap: var(--ui-space-2); font-size: var(--ui-fs-lead); font-weight: 700; color: var(--ui-t2); border: 0; background: none; padding: var(--ui-space-6) var(--ui-space-4) var(--ui-space-6) 0; border-radius: var(--ui-r-8); white-space: nowrap; transition: color var(--ui-dur-fade) var(--ui-ease-fade); }
 .ui-topbar .ui-brand svg { width: 18px; height: 18px; color: var(--ui-t5); }
+/* 보이는 높이 39 — 누르는 자리만 사방 4 씩(47, 상단바 56 안) */
+.ui-topbar .ui-brand { position: relative; }
+.ui-topbar .ui-brand::before { content: ""; position: absolute; inset: calc(var(--ui-space-4) * -1); }
 .ui-topbar .ui-title { flex: 1; text-align: center; font-size: var(--ui-fs-body-l); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ui-topbar.ui-static { position: relative; top: 0; }
 
@@ -314,6 +326,9 @@ pre.ui-code > code { font: inherit; background: none; padding: 0; color: inherit
 .ui-gnb.ui-static { display: block; position: relative; top: 0; }
 .ui-menu { position: relative; display: flex; align-items: center; }
 .ui-menu > :is(a, button) { font-size: var(--ui-fs-menu); font-weight: 500; color: var(--ui-t2); padding: var(--ui-space-8) var(--ui-space-14); border-radius: var(--ui-r-10); border: 0; background: none; display: inline-flex; align-items: center; gap: var(--ui-space-2); white-space: nowrap; transition: background-color var(--ui-dur-fade) var(--ui-ease-fade); }
+/* 보이는 높이 40 — 누르는 자리만 위아래 4 씩(48, 메뉴바 64 안). 한 글자 메뉴도 폭 44 */
+.ui-menu > :is(a, button) { position: relative; min-width: var(--ui-reach-size); justify-content: center; }
+.ui-menu > :is(a, button)::before { content: ""; position: absolute; inset: calc(var(--ui-space-4) * -1) 0; }
 .ui-menu > [aria-current="page"], .ui-menu > .ui-on { color: var(--ui-accent-weak-t); font-weight: 600; }
 .ui-menu > button svg { width: 16px; height: 16px; color: var(--ui-t5); transition: transform var(--ui-dur-move) var(--ui-ease-fade); }
 .ui-drop { position: absolute; top: calc(100% - 6px); left: -8px; width: 520px; padding: var(--ui-space-12); background: var(--ui-surface); border-radius: var(--ui-r-20); box-shadow: var(--ui-shadow); border: 1px solid var(--ui-line); display: grid; grid-template-columns: 1fr 1fr; gap: var(--ui-space-2); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity var(--ui-dur-fade) var(--ui-ease-fade), transform var(--ui-dur-fade) var(--ui-ease-fade), visibility var(--ui-dur-fade); z-index: 5; }
